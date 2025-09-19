@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contractor Bid Manager</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #fafbfc;
+            color: #2c3e50;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 1.5rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .content {
+            padding: 2rem 1.5rem;
+        }
+
+        /* Table styles */
+        .table-container {
+            overflow-x: auto;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th {
+            background: #f8f9fa;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #495057;
+            border-bottom: 2px solid #e1e8ed;
+        }
+
+        td {
+            padding: 0;
+            border-bottom: 1px solid #e1e8ed;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Input styles */
+        .cell-input {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            background: transparent;
+            font-size: 1rem;
+            font-family: inherit;
+            color: #2c3e50;
+            transition: background-color 0.2s ease;
+        }
+
+        .cell-input:focus {
+            outline: none;
+            background: #f8f9ff;
+            box-shadow: inset 0 0 0 2px #667eea;
+        }
+
+        .cell-input[inputmode="numeric"] {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Button styles */
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .button {
+            padding: 0.875rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .button-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .button-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .button-secondary {
+            background: #f8f9fa;
+            color: #495057;
+            border: 1px solid #e1e8ed;
+        }
+
+        .button-secondary:hover {
+            background: #e9ecef;
+            border-color: #ced4da;
+        }
+
+        .button-danger {
+            background: #fff5f5;
+            color: #e53e3e;
+            border: 1px solid #fed7d7;
+        }
+
+        .button-danger:hover {
+            background: #fed7d7;
+            border-color: #feb2b2;
+        }
+
+        /* Add row button */
+        .table-section {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .add-row-btn {
+            position: absolute;
+            right: -50px;
+            background: #667eea;
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 300;
+            line-height: 1;
+            box-shadow: 0 2px 12px rgba(102, 126, 234, 0.25);
+            transition: all 0.2s ease;
+            z-index: 10;
+        }
+
+        .add-row-btn:hover {
+            background: #5a67d8;
+            transform: scale(1.1);
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.35);
+        }
+
+        .add-row-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Success message */
+        .success-message {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: #d4edda;
+            color: #155724;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            border: 1px solid #c3e6cb;
+            font-size: 0.875rem;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .success-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive design */
+        @media (min-width: 640px) {
+            body {
+                padding: 2rem;
+            }
+
+            .actions {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .button {
+                flex: 1;
+                min-width: 160px;
+            }
+
+            th, .cell-input {
+                font-size: 1rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .content {
+                padding: 3rem;
+            }
+
+            .header {
+                padding: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Contractor Bid Manager</h1>
+        </div>
+        
+        <div class="content">
+            <div class="table-section">
+                <div class="table-container">
+                    <table id="bidTable">
+                        <thead>
+                            <tr>
+                                <th>Contractor</th>
+                                <th>Bid Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- Rows will be generated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <button class="add-row-btn" id="addRowBtn" onclick="addRowWithButton()" title="Add new row">
+                    +
+                </button>
+            </div>
+
+            <div class="actions">
+                <button class="button button-primary" onclick="copyAsHTML()">
+                    Copy as HTML
+                </button>
+                <button class="button button-primary" onclick="emailTable()">
+                    Email Table
+                </button>
+                <button class="button button-danger" onclick="clearTable()">
+                    Clear All
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="success-message" id="successMessage">
+        Table copied to clipboard!
+    </div>
+
+    <script>
+        // Global state
+        let tableData = [];
+        const STORAGE_KEY = 'contractorBidTable';
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTableData();
+            renderTable();
+            
+            // Update button position on window resize
+            window.addEventListener('resize', updateAddRowButtonPosition);
+        });
+
+        // Load data from localStorage
+        function loadTableData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    tableData = data.length >= 3 ? data : createInitialData();
+                } catch (e) {
+                    tableData = createInitialData();
+                }
+            } else {
+                tableData = createInitialData();
+            }
+        }
+
+        // Create initial empty data
+        function createInitialData() {
+            return [
+                { contractor: '', bidAmount: '' },
+                { contractor: '', bidAmount: '' },
+                { contractor: '', bidAmount: '' }
+            ];
+        }
+
+        // Save data to localStorage
+        function saveTableData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(tableData));
+        }
+
+        // Format number with thousands separators
+        function formatNumber(value) {
+            if (!value || value === '') return '';
+            const num = value.toString().replace(/[^\d]/g, '');
+            if (num === '') return '';
+            return parseInt(num, 10).toLocaleString();
+        }
+
+        // Get raw number from formatted string
+        function getRawNumber(value) {
+            return value.replace(/[^\d]/g, '');
+        }
+
+        // Render the table
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            tableData.forEach((row, rowIndex) => {
+                const tr = document.createElement('tr');
+                
+                // Contractor cell
+                const contractorTd = document.createElement('td');
+                const contractorInput = document.createElement('input');
+                contractorInput.type = 'text';
+                contractorInput.className = 'cell-input';
+                contractorInput.value = row.contractor;
+                contractorInput.addEventListener('input', function(e) {
+                    tableData[rowIndex].contractor = e.target.value;
+                    saveTableData();
+                });
+                contractorInput.addEventListener('keydown', function(e) {
+                    handleKeyDown(e, rowIndex, 0);
+                });
+                contractorTd.appendChild(contractorInput);
+                tr.appendChild(contractorTd);
+
+                // Bid amount cell
+                const bidTd = document.createElement('td');
+                const bidInput = document.createElement('input');
+                bidInput.type = 'text';
+                bidInput.className = 'cell-input';
+                bidInput.inputMode = 'numeric';
+                bidInput.pattern = '[0-9]*';
+                bidInput.value = formatNumber(row.bidAmount);
+                bidInput.addEventListener('input', function(e) {
+                    const rawValue = getRawNumber(e.target.value);
+                    tableData[rowIndex].bidAmount = rawValue;
+                    e.target.value = formatNumber(rawValue);
+                    saveTableData();
+                });
+                bidInput.addEventListener('keydown', function(e) {
+                    handleKeyDown(e, rowIndex, 1);
+                });
+                bidTd.appendChild(bidInput);
+                tr.appendChild(bidTd);
+
+                tbody.appendChild(tr);
+            });
+
+            // Position the add row button next to the last row
+            updateAddRowButtonPosition();
+        }
+
+        // Update the position of the add row button
+        function updateAddRowButtonPosition() {
+            const addRowBtn = document.getElementById('addRowBtn');
+            const tableContainer = document.querySelector('.table-container');
+            const lastRow = document.querySelector('#tableBody tr:last-child');
+            
+            if (lastRow && tableContainer) {
+                const containerRect = tableContainer.getBoundingClientRect();
+                const lastRowRect = lastRow.getBoundingClientRect();
+                const sectionRect = tableContainer.closest('.table-section').getBoundingClientRect();
+                
+                // Position relative to the table section
+                const relativeTop = lastRowRect.top - sectionRect.top + lastRowRect.height / 2 - 18; // Center vertically on last row
+                addRowBtn.style.top = `${relativeTop}px`;
+            }
+        }
+
+        // Add row via button click
+        function addRowWithButton() {
+            addRow();
+        }
+
+        // Handle keyboard navigation and row addition
+        function handleKeyDown(e, rowIndex, colIndex) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                
+                const isLastRow = rowIndex === tableData.length - 1;
+                const isLastCell = colIndex === 1;
+                
+                if (isLastRow && isLastCell) {
+                    // Add new row if we're in the last cell of the last row
+                    addRow();
+                }
+                
+                // Move to next cell
+                navigateToNextCell(rowIndex, colIndex);
+            }
+        }
+
+        // Navigate to the next logical cell
+        function navigateToNextCell(currentRow, currentCol) {
+            let nextRow = currentRow;
+            let nextCol = currentCol + 1;
+            
+            if (nextCol > 1) {
+                nextCol = 0;
+                nextRow++;
+            }
+            
+            if (nextRow >= tableData.length) {
+                return; // Don't navigate beyond the table
+            }
+            
+            // Focus the next input
+            setTimeout(() => {
+                const inputs = document.querySelectorAll('.cell-input');
+                const nextIndex = nextRow * 2 + nextCol;
+                if (inputs[nextIndex]) {
+                    inputs[nextIndex].focus();
+                }
+            }, 0);
+        }
+
+        // Add a new row to the table
+        function addRow() {
+            tableData.push({ contractor: '', bidAmount: '' });
+            saveTableData();
+            renderTable();
+        }
+
+        // Generate HTML for email/clipboard
+        function generateTableHTML() {
+            let html = `
+            <table style="border-collapse: collapse; width: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+                <thead>
+                    <tr style="background: #f8f9fa;">
+                        <th style="padding: 12px; text-align: left; font-weight: 600; color: #495057; border: 1px solid #dee2e6;">Contractor</th>
+                        <th style="padding: 12px; text-align: left; font-weight: 600; color: #495057; border: 1px solid #dee2e6;">Bid Amount</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+            tableData.forEach(row => {
+                if (row.contractor.trim() || row.bidAmount.trim()) {
+                    const bidDisplay = row.bidAmount ? formatNumber(row.bidAmount) : '';
+                    html += `
+                    <tr>
+                        <td style="padding: 12px; border: 1px solid #dee2e6;">${escapeHTML(row.contractor)}</td>
+                        <td style="padding: 12px; border: 1px solid #dee2e6; text-align: right;">${bidDisplay}</td>
+                    </tr>`;
+                }
+            });
+
+            html += `
+                </tbody>
+            </table>`;
+
+            return html;
+        }
+
+        // Escape HTML characters
+        function escapeHTML(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Copy table as HTML to clipboard
+        function copyAsHTML() {
+            const htmlContent = generateTableHTML();
+            
+            if (navigator.clipboard && navigator.clipboard.write) {
+                // Modern clipboard API
+                const blob = new Blob([htmlContent], { type: 'text/html' });
+                const clipboardItem = new ClipboardItem({ 'text/html': blob });
+                
+                navigator.clipboard.write([clipboardItem]).then(() => {
+                    showSuccessMessage('Table copied to clipboard!');
+                }).catch(() => {
+                    fallbackCopy(htmlContent);
+                });
+            } else {
+                fallbackCopy(htmlContent);
+            }
+        }
+
+        // Fallback copy method
+        function fallbackCopy(content) {
+            const textArea = document.createElement('textarea');
+            textArea.value = content;
+            textArea.style.position = 'fixed';
+            textArea.style.opacity = '0';
+            document.body.appendChild(textArea);
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                showSuccessMessage('Table copied to clipboard!');
+            } catch (err) {
+                showSuccessMessage('Copy failed. Please try again.');
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        // Open email client with table
+        function emailTable() {
+            const htmlContent = generateTableHTML();
+            const subject = encodeURIComponent('Contractor Bid Comparison');
+            const body = encodeURIComponent(htmlContent);
+            
+            const mailtoLink = `mailto:?subject=${subject}&body=${body}`;
+            window.location.href = mailtoLink;
+        }
+
+        // Clear all table data
+        function clearTable() {
+            if (confirm('Are you sure you want to clear all data? This action cannot be undone.')) {
+                tableData = createInitialData();
+                saveTableData();
+                renderTable();
+                showSuccessMessage('Table cleared successfully!');
+            }
+        }
+
+        // Show success message
+        function showSuccessMessage(message) {
+            const messageEl = document.getElementById('successMessage');
+            messageEl.textContent = message;
+            messageEl.classList.add('show');
+            
+            setTimeout(() => {
+                messageEl.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
